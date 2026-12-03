@@ -10,9 +10,10 @@
 
   const DEFAULT_CRITERIA = [
     { key: 'fidelity', label: '题面还原' },
-    { key: 'craft', label: '画面构图' },
-    { key: 'style', label: '风格气质' },
-    { key: 'detail', label: '细节完成度' },
+    { key: 'anatomy', label: '结构与解剖' },
+    { key: 'composition', label: '构图观感' },
+    { key: 'craft', label: '技法细节' },
+    { key: 'purity', label: 'SVG 素养' },
   ];
 
   const CRITERIA = Array.isArray(window.CRITERIA) && window.CRITERIA.length
@@ -96,6 +97,38 @@
     return `<img src="${esc(src)}" alt="${esc(entry.title)}" loading="lazy" />`;
   }
 
+  /** tools/stats.js 生成的静态技术指标 */
+  function statsOf(id) {
+    return (window.STATS || {})[id] || null;
+  }
+
+  function flagsOf(s) {
+    const flags = [];
+    if (s.raster) flags.push('含位图');
+    if (s.foreignObject) flags.push('foreignObject');
+    if (s.script) flags.push('含脚本');
+    if (s.externalRefs && s.externalRefs.length) flags.push('外链资源');
+    if (!s.viewBox) flags.push('无 viewBox');
+    if (s.problems && s.problems.length) flags.push('结构不合法');
+    return flags;
+  }
+
+  function techChips(id) {
+    const s = statsOf(id);
+    if (!s) return '<span class="tag">未统计</span>';
+    if (s.error) return `<span class="tag bad" title="${esc(s.error)}">技术指标不可用</span>`;
+    const flags = flagsOf(s);
+    const chip = flags.length
+      ? `<span class="tag bad">${esc(flags.join(' · '))}</span>`
+      : '<span class="tag ok">纯矢量</span>';
+    return [
+      `<span class="tag">${(s.bytes / 1024).toFixed(1)} KB</span>`,
+      `<span class="tag">${s.elements} 元素</span>`,
+      `<span class="tag">${s.paths} path</span>`,
+      chip,
+    ].join('');
+  }
+
   // ---------- 画廊 ----------
   function render() {
     const q = $('#q').value.trim().toLowerCase();
@@ -150,6 +183,7 @@
             <span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>
             <span>${filled}/${CRITERIA.length}</span>
           </div>
+          <div class="tech">${techChips(e.id)}</div>
           <div class="card-foot">
             <button class="btn" data-act="toggle-score">${filled ? '改评分' : '评分'}</button>
             <label class="muted" style="display:flex;gap:6px;align-items:center;font-size:12px">
@@ -258,7 +292,7 @@
         <div class="stage">${mediaTag(e)}</div>
       </div>`).join('');
 
-    const head = ['条目', '智能体', '模型', ...CRITERIA.map((c) => c.label), '均分', '评语'];
+    const head = ['条目', '智能体', '模型', ...CRITERIA.map((c) => c.label), '均分', '技术', '评语'];
     const rows = list.map((e) => {
       const r = ratings[e.id] || { scores: {}, note: '' };
       const cells = CRITERIA.map((c) => {
@@ -266,12 +300,17 @@
         return `<td class="num">${Number.isFinite(v) ? v : '-'}</td>`;
       }).join('');
       const avg = averageOf(e.id);
+      const s = statsOf(e.id);
+      const tech = !s ? '-'
+        : s.error ? esc(s.error)
+        : `${(s.bytes / 1024).toFixed(1)} KB / ${s.elements} 元素 / ${s.paths} path${flagsOf(s).length ? ' · ' + esc(flagsOf(s).join(' · ')) : ' · 纯矢量'}`;
       return `<tr>
         <td>${esc(e.title)}</td>
         <td>${esc(e.agent)}</td>
         <td>${esc(e.model || '-')}</td>
         ${cells}
         <td class="num"><strong>${avg == null ? '-' : avg.toFixed(2)}</strong></td>
+        <td>${tech}</td>
         <td>${esc(r.note || '')}</td>
       </tr>`;
     }).join('');

@@ -64,6 +64,9 @@ input[type="search"]{min-width:240px}
 .tag{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--panel2);
   border:1px solid var(--line);color:var(--muted)}
 .tag.agent{color:var(--accent);border-color:rgba(110,168,254,.4)}
+.tag.ok{color:var(--good);border-color:rgba(91,209,139,.35)}
+.tag.bad{color:var(--bad);border-color:rgba(239,107,107,.4)}
+.tech{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px}
 .score-line{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
 .bar{flex:1;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--good)}

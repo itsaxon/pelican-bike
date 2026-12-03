@@ -22,12 +22,22 @@ window.PROMPT = '不同的智能体搭载不同的模型，使用同一个提示
 
 window.SITE_TITLE = '鹈鹕骑车 · SVG 对比评分';
 
-/* 评分维度，改这里即可增删。key 同时是存储字段，改名会导致旧评分不显示。 */
+/* 评分维度，改这里即可增删。key 同时是存储字段，改名会导致旧评分不显示。
+ *
+ * 打分口径（每题 0–10，挑一个分就算。）
+ *   fidelity      题面还原：是两个要素都在？鹈鹕（大嘴、喉袋）和“骑车”（坐在车上、脚在踏板上），还是只站旁边。
+ *   anatomy       结构与解剖：喙与喉袋对不对、腿和翅膀长在哪、鸟身与车架的比例是否合理。
+ *   composition   构图观感：画面平衡、留白、视线方向、整张好不好看（不论技法）。
+ *   craft         技法细节：路径质量、描边统一、渐变/光影、层次与背景，不是堆元素。
+ *   purity        SVG 素养：纯手写矢量、自包含（无位图/foreignObject/外链/脚本）、有 viewBox、体积合理（几十 KB 以内）。
+ *                 页面上的 “12.3 KB · 84 元素 · 62 path · 纯矢量” 是 tools/stats.js 算的客观指标，打分时参考它，不要重复扣分。
+ */
 window.CRITERIA = [
   { key: 'fidelity', label: '题面还原' },
-  { key: 'craft', label: '画面构图' },
-  { key: 'style', label: '风格气质' },
-  { key: 'detail', label: '细节完成度' },
+  { key: 'anatomy', label: '结构与解剖' },
+  { key: 'composition', label: '构图观感' },
+  { key: 'craft', label: '技法细节' },
+  { key: 'purity', label: 'SVG 素养' },
 ];
 
 window.ENTRIES = [
@@ -63,4 +73,5 @@ window.ENTRIES = [
     note: '同样只是占位图，深色底，用来看对比视图。',
     file: 'samples/sample-b.svg',
   },
+  // >>> entries-end（tools/add.js 在这里插入新条目，别删这行）
 ];
