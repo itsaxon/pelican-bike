@@ -87,6 +87,16 @@ cd D:\Projects\pelican-bike
 python -m http.server 8080     # 或 npx serve .
 ```
 
+## 基准测试（2026-12-03）
+
+`benchmarks/2026-12-03/` 记录一次「两个 agent 用同一提示词各自生成 HTML + SVG 鹈鹕骑车动画」的对照测试：claude（`qwen4-max[1m]`，xhigh）与 codex（`deepseek-v4.1-flash-1017`，max）。目录内是两份产物的逐字节副本，以及执行耗时、体积结构、六维评分与中文报告。
+
+- 报告：`benchmarks/2026-12-03/REPORT.md`
+- 数据：`data/benchmarks.js`（`window.PB_BENCHMARKS`）
+- 浏览：直接打开 `benchmarks/index.html`，或 `python -m http.server 8080` 后访问 `/benchmarks/`；两份产物也可单独打开 `benchmarks/2026-12-03/*.html`
+
+这些是完整 HTML 测试产物，不进入 `samples/` 与主页画廊，也不混入 `data/entries.js` 的条目。
+
 ## 部署
 
 GitHub Pages：仓库 Settings → Pages → Source 选 `main` / `/`（root）。纯静态，无需构建。
