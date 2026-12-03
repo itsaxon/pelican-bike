@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>鹈鹕骑车 · SVG 对比评分</title>
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>鹈鹕骑车 · SVG 对比评分</h1>
+    <p class="prompt" id="promptLine"></p>
+  </div>
+  <div class="actions">
+    <button id="btnExport" class="btn">导出评分</button>
+    <label class="btn file-label">导入评分<input id="fileImport" type="file" accept="application/json" hidden /></label>
+    <button id="btnReset" class="btn danger">清空评分</button>
+  </div>
+</header>
+
+<section class="toolbar">
+  <input id="q" type="search" placeholder="搜索智能体 / 模型 / 标题" />
+  <select id="filterAgent"><option value="">全部智能体</option></select>
+  <select id="filterModel"><option value="">全部模型</option></select>
+  <select id="sortBy">
+    <option value="score">按均分</option>
+    <option value="date">按日期</option>
+    <option value="agent">按智能体</option>
+    <option value="title">按标题</option>
+  </select>
+  <span class="spacer"></span>
+  <span id="counts" class="muted"></span>
+  <button id="btnCompare" class="btn primary" disabled>对比（0）</button>
+</section>
+
+<main id="view-gallery" class="gallery"></main>
+
+<section id="view-compare" class="compare hidden">
+  <div class="compare-head">
+    <h2>对比</h2>
+    <button id="btnBack" class="btn">返回画廊</button>
+  </div>
+  <div id="compareGrid" class="compare-grid"></div>
+  <div class="score-table-wrap"><table id="scoreTable"></table></div>
+</section>
+
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+  <div class="lightbox-bar">
+    <span id="lightboxTitle"></span>
+    <label class="btn file-label"><input id="bgToggle" type="checkbox" /> 深色底</label>
+    <button id="lightboxClose" class="btn">关闭</button>
+  </div>
+  <div id="lightboxStage" class="lightbox-stage"></div>
+</div>
+
+<datalist id="criteriaList"></datalist>
+<script src="data/entries.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
