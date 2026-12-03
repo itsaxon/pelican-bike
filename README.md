@@ -14,8 +14,10 @@ assets/app.css                    排版与视觉
 assets/app.js                     读取 data/benchmarks.js 渲染页面
 data/benchmarks.js                数据：提示词、权重、维度、两条记录   ← 主要改这里
 benchmarks/2026-12-03/*.html      两份产物（只读，自包含 HTML + SVG + SMIL）
-benchmarks/2026-12-03/REPORT.md   中文对比报告
-benchmarks/2026-12-03/screenshots/ 首页验收截图
+benchmarks/2026-12-03/REPORT.md   中文对比报告（源文件）
+benchmarks/2026-12-03/REPORT.html 同一份报告的 HTML 版，首页「完整报告」指向这里
+benchmarks/2026-12-03/screenshots/ 首页与报告页验收截图
+.nojekyll                         GitHub Pages 跳过 Jekyll 处理（空文件）
 ```
 
 首页用同源 `<iframe>` 直接加载产物，SMIL 动画实时播放；iframe 的展示比例取自记录里的 `viewport`，加载底色取自 `backdrop`，避免白闪。数据删掉后页面不留占位项。
