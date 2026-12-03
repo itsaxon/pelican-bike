@@ -1,5 +1,5 @@
 /* 数据文件：2026-12-03 一次「两个 agent 用同一提示词各自生成 HTML + SVG 鹈鹕骑车动画」的对照测试。
- * 与 data/entries.js 分开维护：这里的产物是完整 HTML，进 benchmarks/ 目录，不接入主页画廊。
+ * 首页直接读取本文件，用同源 iframe 实时放映 benchmarks/ 下的产物，并渲染下方信息与评分。
  *
  * 字段：
  *   id            唯一标识，建议 "bench-日期-agent"
@@ -12,6 +12,8 @@
  *   finishedAt    完成时间（ISO 8601，带时区）
  *   durationMs    执行耗时（毫秒）
  *   artifact      产物相对仓库根目录的路径
+ *   viewport      产物画布尺寸 { width, height }，首页 iframe 按此比例留位（仅展示用）
+ *   backdrop      产物页面底色，iframe 加载前先铺上，避免白闪（仅展示用）
  *   bytes         产物字节数
  *   lines         产物行数（按换行符计）
  *   smilAnimations <animate*> 元素数量
@@ -55,6 +57,8 @@ window.PB_BENCHMARKS = [
     finishedAt: '2026-12-03T23:11:37+08:00',
     durationMs: 371000,
     artifact: 'benchmarks/2026-12-03/claude-qwen4-max-xhigh.html',
+    viewport: { width: 900, height: 600 },
+    backdrop: '#1b2430',
     bytes: 18319,
     lines: 369,
     smilAnimations: 29,
@@ -82,6 +86,8 @@ window.PB_BENCHMARKS = [
     finishedAt: '2026-12-03T23:10:16+08:00',
     durationMs: 304000,
     artifact: 'benchmarks/2026-12-03/codex-deepseek-v4.1-flash-1017-max.html',
+    viewport: { width: 1200, height: 720 },
+    backdrop: '#d9e5da',
     bytes: 32218,
     lines: 760,
     smilAnimations: 15,

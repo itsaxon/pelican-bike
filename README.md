@@ -1,101 +1,67 @@
-# 鹈鹕骑车 · SVG 对比评分
+# 鹈鹕骑车 · 基准测试展示台
 
-不同**智能体 + 模型**组合，用同一个提示词「鹈鹕骑车」各生成一张 SVG，集中在这里横向对比、看图、打分。
+同一个提示词「创建一个HTML，内容是SVG绘制一个鹈鹕骑自行车的2D动画，不要进行任何测试」下，两个 agent 各自生成一份 HTML + SVG 动画。首页直接实时放映两份产物，并列出耗时、体积与六维评分的逐项对照。
 
-https://itsaxon.github.io/pelican-bike/ ← 仓库是 public，本地双击 `index.html` 也能用
+https://itsaxon.github.io/pelican-bike/ ← 仓库是 public，本地双击 `index.html` 也能离线打开
 
-纯静态站点：没有构建步骤，没有后端。评分存在浏览器 `localStorage`，可以导出／导入 JSON。
+纯静态站点：没有构建步骤、没有后端、没有 CDN 与外部字体。页面只读引用 `benchmarks/` 下的产物，不修改它们。
 
-## 目录
+## 页面结构
 
 ```
-index.html          页面结构
-assets/app.css      样式
-assets/app.js       画廊、大图、对比、评分
-data/entries.js     数据：提示词、评分维度、全部条目   ← 主要改这里
-data/stats.js       SVG 技术指标，由 tools/stats.js 生成，勿手改
-samples/            生成的 SVG 文件
-tools/add.js        一条命令登记新条目
-tools/stats.js      扫描 SVG 生成技术指标
+index.html                        首页：标题、评分口径、两份产物的 iframe 与评分卡
+assets/app.css                    排版与视觉
+assets/app.js                     读取 data/benchmarks.js 渲染页面
+data/benchmarks.js                数据：提示词、权重、维度、两条记录   ← 主要改这里
+benchmarks/2026-12-03/*.html      两份产物（只读，自包含 HTML + SVG + SMIL）
+benchmarks/2026-12-03/REPORT.md   中文对比报告
+benchmarks/2026-12-03/screenshots/ 首页验收截图
 ```
 
-## 加一条对比
+首页用同源 `<iframe>` 直接加载产物，SMIL 动画实时播放；iframe 的展示比例取自记录里的 `viewport`，加载底色取自 `backdrop`，避免白闪。数据删掉后页面不留占位项。
 
-最快：把 SVG 文件丢进去，一条命令登记。
+## 新增一次测试
 
-```bash
-node tools/add.js 下载路径/claude.svg --agent "Claude Code" --model "opus-4.5"
-# 可选：--title --date --note --url --id --dry（只看将写入什么，不改文件）
-```
+1. 把产物 HTML 放进新的日期目录，例如 `benchmarks/2026-12-04/`。
+2. 在 `data/benchmarks.js` 的 `window.PB_BENCHMARKS` 数组里追加一条记录，刷新页面即可，无需构建。
+3. 如果改了权重，记得按 `scoreTotal = Σ（维度分 × 权重）` 重算每条记录的 `scoreTotal`，保留两位小数。
 
-它会：把文件按 id 复制到 `samples/`、在 `data/entries.js` 插入条目、重算 `data/stats.js`。
-然后 `git add -A && git commit -m "新增条目: ..." && git push`。
+记录字段：
 
-手工也行，编辑 `data/entries.js` 的 `window.ENTRIES`：
+| 字段 | 说明 |
+|---|---|
+| `id` | 唯一标识，建议 `bench-日期-agent` |
+| `title` | 展示标题，可省，默认「agent / model」 |
+| `date` | 测试日期 `YYYY-MM-DD` |
+| `prompt` | 当次提示词 |
+| `agent` / `model` / `effort` | 智能体、模型、思考强度 |
+| `submittedAt` / `finishedAt` | 提交与完成时间，ISO 8601 带时区 |
+| `durationMs` | 执行耗时（毫秒），首页会换算成「X 分 XX 秒」 |
+| `artifact` | 产物相对仓库根目录的路径 |
+| `viewport` | 产物画布尺寸 `{ width, height }`，仅用于 iframe 按比例留位 |
+| `backdrop` | 产物页面底色，仅用于 iframe 加载前的底色 |
+| `bytes` / `lines` | 字节数、行数 |
+| `smilAnimations` / `scriptTags` | SMIL 动画数量、`<script>` 标签数量 |
+| `scores` | 六个维度的分数，1–10，步长 0.5 |
+| `scoreTotal` | 加权总分，保留两位小数 |
+| `notes` | 一句话评语：亮点与短板 |
 
-```js
-{
-  id: 'claude-code--opus-4.5',    // 唯一
-  title: 'Claude Code / Opus 4.5', // 可省，默认 "agent / model"
-  agent: 'Claude Code',
-  model: 'opus-4.5',
-  date: '2026-12-03',
-  note: '一次生成，未手改',
-  url: 'https://...',              // 可空
-  file: 'samples/claude-code--opus-4.5.svg'
-  // 或者 svg: '<svg ...>...</svg>'（直接贴源码）、img: 'https://...'
-}
-```
-
-图像统一以 `<img>` 加载，SVG 里的 `<script>` 不会执行。
-
-## 评分
-
-五个维度，0–10，步长 0.5，只统计打过的维度：
-
-| 维度 | key | 看什么 |
-|---|---|---|
-| 题面还原 | `fidelity` | 两个要素都在吗：鹈鹕（大嘴、喉袋）**和**骑车（坐在车上、脚踩踏板），而不是站在旁边 |
-| 结构与解剖 | `anatomy` | 喙与喉袋、腿和翅膀长在哪、鸟身与车架的比例是否离谱 |
-| 构图观感 | `composition` | 画面平衡、留白、视线方向，整张好不好看（不论技法） |
-| 技法细节 | `craft` | 路径质量、描边统一、渐变光影、层次与背景，不是堆元素 |
-| SVG 素养 | `purity` | 纯手写矢量、自包含、有 `viewBox`、体积合理——卡片上那排指标就是依据 |
-
-维度与口径写在 `data/entries.js` 的 `window.CRITERIA` 和上方注释里，改那里即可。
-
-## 技术指标（自动）
-
-`node tools/stats.js` 会读每条的 SVG，算出并写进 `data/stats.js`：
-
-- 体积、元素总数、`<path>` 数量、是否带 `viewBox`、渐变/滤镜/`style` 属性数量
-- 是否含位图（`data:image/png`… 或 `<image>`）、`<foreignObject>`、`<script>`、外链资源
-- SVG 结构是否合法（标签配对、闭合）
-
-卡片与对比表都会显示，非「纯矢量」的条目会标红——这类通常不算手写 SVG 能力。
-
-## 评分数据
-
-- 「导出评分」拿到 JSON 备份；「导入评分」恢复，或换机器继续
-- 存在 `localStorage`，换浏览器/清缓存就没了，重要结果记得导出后提交到仓库
+评分维度、权重与提示词分别写在 `data/benchmarks.js` 的 `window.BENCHMARK_CRITERIA`、`window.BENCHMARK_WEIGHTS`、`window.BENCHMARK_PROMPT`。首页的「评分口径与权重」直接读取这些值，不在 HTML 里重复。
 
 ## 本地预览
 
-直接双击 `index.html`；想更贴近线上：
+直接双击 `index.html`，或起一个静态服务（更贴近线上）：
 
 ```bash
 cd D:\Projects\pelican-bike
-python -m http.server 8080     # 或 npx serve .
+python -m http.server 8080     # 然后访问 http://127.0.0.1:8080/
 ```
 
-## 基准测试（2026-12-03）
+## 说明
 
-`benchmarks/2026-12-03/` 记录一次「两个 agent 用同一提示词各自生成 HTML + SVG 鹈鹕骑车动画」的对照测试：claude（`qwen4-max[1m]`，xhigh）与 codex（`deepseek-v4.1-flash-1017`，max）。目录内是两份产物的逐字节副本，以及执行耗时、体积结构、六维评分与中文报告。
-
-- 报告：`benchmarks/2026-12-03/REPORT.md`
-- 数据：`data/benchmarks.js`（`window.PB_BENCHMARKS`）
-- 浏览：直接打开 `benchmarks/index.html`，或 `python -m http.server 8080` 后访问 `/benchmarks/`；两份产物也可单独打开 `benchmarks/2026-12-03/*.html`
-
-这些是完整 HTML 测试产物，不进入 `samples/` 与主页画廊，也不混入 `data/entries.js` 的条目。
+- `benchmarks/2026-12-03/` 下的两份产物与 `REPORT.md` 是原始记录，首页只读引用，不做改写。
+- 早期的 SVG 画廊、占位示例、五维评分与导入导出，以及 `tools/add.js`、`tools/stats.js`、`samples/` 都已移除；这个仓库现在只维护基准展示台。
+- 视觉采用暖纸底色、近黑正文与单一赭色强调；动效随 `prefers-reduced-motion` 关闭，键盘焦点始终可见。
 
 ## 部署
 

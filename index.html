@@ -3,60 +3,81 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>鹈鹕骑车 · SVG 对比评分</title>
+<title>鹈鹕骑车 · 2026-12-03 基准测试</title>
+<meta name="description" content="同一句提示词下，claude 与 codex 各生成一份鹈鹕骑车 HTML + SVG 动画：产物实时放映、逐项评分与耗时对照。" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f0e7'/%3E%3Cpath d='M7 23h18M10 23c0-6.6 4.4-11 10-11 2.8 0 5 2 5 4.6 0 3.4-3.2 5.4-7 5.4' fill='none' stroke='%231b1813' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="assets/app.css" />
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <h1>鹈鹕骑车 · SVG 对比评分</h1>
-    <p class="prompt" id="promptLine"></p>
-  </div>
-  <div class="actions">
-    <button id="btnExport" class="btn">导出评分</button>
-    <label class="btn file-label">导入评分<input id="fileImport" type="file" accept="application/json" hidden /></label>
-    <button id="btnReset" class="btn danger">清空评分</button>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <p class="wordmark">
+      <span lang="en">Pelican Bike</span>
+      <span class="wordmark__sep" aria-hidden="true">/</span>
+      <span class="wordmark__cn">基准测试</span>
+    </p>
+    <a class="masthead__link" href="benchmarks/2026-12-03/REPORT.md" target="_blank" rel="noopener">
+      完整报告<span class="arrow" aria-hidden="true">↗</span>
+    </a>
   </div>
 </header>
 
-<section class="toolbar">
-  <input id="q" type="search" placeholder="搜索智能体 / 模型 / 标题" />
-  <select id="filterAgent"><option value="">全部智能体</option></select>
-  <select id="filterModel"><option value="">全部模型</option></select>
-  <select id="sortBy">
-    <option value="score">按均分</option>
-    <option value="date">按日期</option>
-    <option value="agent">按智能体</option>
-    <option value="title">按标题</option>
-  </select>
-  <span class="spacer"></span>
-  <span id="counts" class="muted"></span>
-  <button id="btnCompare" class="btn primary" disabled>对比（0）</button>
-</section>
+<main id="main">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero__grid">
+      <div class="hero__title">
+        <p class="eyebrow">
+          <span>Benchmark 01</span>
+          <span id="heroDate">2026-12-03</span>
+        </p>
+        <h1 id="page-title">鹈鹕骑车</h1>
+        <p class="hero__latin" lang="en">A Pelican on a Bicycle</p>
+      </div>
+      <div class="hero__copy">
+        <p class="lede">同一句提示词，两个 agent 各自交出一份 HTML + SVG 动画。这里直接放映产物本体，并列出耗时、体积与六维评分的逐项对照。</p>
+        <ul class="hero__facts" id="heroFacts" aria-label="本次测试概要"></ul>
+      </div>
+    </div>
 
-<main id="view-gallery" class="gallery"></main>
+    <details class="weights">
+      <summary>
+        <span>评分口径与权重</span>
+        <span class="weights__hint" aria-hidden="true">展开</span>
+      </summary>
+      <div class="weights__body">
+        <p class="weights__prompt" id="promptText"></p>
+        <ul class="weights__list" id="weightsList"></ul>
+        <p class="weights__note">加权总分 = Σ（维度分 × 权重），1–10 分，步长 0.5。权重与分数均取自 <code>data/benchmarks.js</code>，逐项依据见 <a href="benchmarks/2026-12-03/REPORT.md" target="_blank" rel="noopener">对比报告</a>。</p>
+      </div>
+    </details>
+  </section>
 
-<section id="view-compare" class="compare hidden">
-  <div class="compare-head">
-    <h2>对比</h2>
-    <button id="btnBack" class="btn">返回画廊</button>
+  <section class="plates" id="plates" aria-label="两份产物的实时渲染与评分"></section>
+
+  <footer class="site-footer">
+    <div class="footer__inner">
+      <p class="footer__note">同源 iframe 实时渲染 · 产物只读引用 · 无构建、无外部依赖</p>
+      <nav class="footer__links" aria-label="相关链接">
+        <a href="data/benchmarks.js">数据</a>
+        <a href="benchmarks/2026-12-03/REPORT.md" target="_blank" rel="noopener">报告</a>
+        <a href="https://github.com/itsaxon/pelican-bike" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</main>
+
+<noscript>
+  <div class="noscript">
+    <p>本页用本地脚本读取 <code>data/benchmarks.js</code> 来放映两份产物。启用 JavaScript 后刷新即可；也可以直接打开
+      <a href="benchmarks/2026-12-03/claude-qwen4-max-xhigh.html">claude 产物</a> 或
+      <a href="benchmarks/2026-12-03/codex-deepseek-v4.1-flash-1017-max.html">codex 产物</a>。</p>
   </div>
-  <div id="compareGrid" class="compare-grid"></div>
-  <div class="score-table-wrap"><table id="scoreTable"></table></div>
-</section>
+</noscript>
 
-<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
-  <div class="lightbox-bar">
-    <span id="lightboxTitle"></span>
-    <label class="btn file-label"><input id="bgToggle" type="checkbox" /> 深色底</label>
-    <button id="lightboxClose" class="btn">关闭</button>
-  </div>
-  <div id="lightboxStage" class="lightbox-stage"></div>
-</div>
-
-<datalist id="criteriaList"></datalist>
-<script src="data/entries.js"></script>
-<script src="data/stats.js"></script>
+<script src="data/benchmarks.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
